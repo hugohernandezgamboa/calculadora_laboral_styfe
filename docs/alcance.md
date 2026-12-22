@@ -1,19 +1,18 @@
-# Calculadora laboral STyFE
+# Calculadora laboral de plataformas digitales
 
-Prototipo de uso interno, no autorizado aún para emitir determinaciones jurídicas.
+Prototipo público e independiente de pruebas. No es una aplicación oficial ni está autorizado para emitir determinaciones jurídicas.
 
 ## Alcance
-- Ingreso neto mensual por plataforma y categoría.
-- Umbral de seguridad social y estimación del SBC.
-- Elegibilidad PTU por horas efectivas.
-- Indemnización: pendiente de especificación jurídica.
-- Reporte imprimible sin almacenamiento de datos personales.
+- Ingresos mensuales, factor máximo o real documentado, umbral y estimación del SBC.
+- Parámetros normativos externos: `parametros.json` (vigencia, fuentes y revisión).
+- Estimación parcial de tres meses, con referencia provisional y advertencias por inactividad y falta de datos. La conversión del tiempo efectivamente laborado a años, el cálculo de los veinte días por año, salarios vencidos, intereses y PTU requieren validación jurídica y están pendientes.
+- Reporte imprimible de prueba, sin expedientes ni datos personales.
 
-## Arquitectura propuesta
-HTML, CSS y JavaScript; motor de cálculo separado de la interfaz; parámetros normativos versionados por vigencia; pruebas automatizadas.
+## Arquitectura
+HTML, CSS, JavaScript separados; motor único. La antigua vista previa redirige a la página principal. No hay autenticación ni almacenamiento de capturas; el sitio y el código son públicos. No introducir datos reales o identificables.
 
-## Validación pendiente
-Contrastar factores de exclusión, salario mínimo, tratamiento de propinas, divisor del SBC, cuotas y umbral estricto de PTU con disposiciones oficiales vigentes. No utilizar resultados en asesorías hasta su aprobación.
+## Validación
+Revisión 22/12/2026: resolución de salario mínimo 2027 (DOF 21/12/2026); acuerdo de factores máximos publicado 26/12/2025 con vigencia desde 01/01/2026 y sin vencimiento expreso. Revisar publicaciones posteriores y los criterios de base salarial, periodos de referencia, redondeo, SBC, inactividad y cálculo de prestaciones antes de uso institucional.
 
 ## Identidad y seguridad
-Usar recursos gráficos oficiales autorizados. Repositorio privado; cualquier despliegue deberá contar con acceso restringido independiente de la visibilidad del repositorio. No incorporar expedientes, nombres ni datos personales.
+La versión pública no ostenta identidad oficial. El eventual despliegue institucional requiere autorización de identidad, aprobación jurídica, y, si se procesan expedientes, infraestructura y controles de acceso institucionales independientes de la visibilidad del repositorio.
