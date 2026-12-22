@@ -51,6 +51,8 @@ const {chromium}=require('playwright');
  await page.locator('button[type=submit]').click();
  assert.equal(await page.locator('#rows tr').count(),6);
  assert.match(await page.locator('#metrics').innerText(),/120,000.00/);
+ assert.match(await page.locator('#metrics').innerText(),/60,000.00/);
+ assert.match(await page.locator('#estimateNote').innerText(),/Julio 2026 a Diciembre 2026/);
  assert.equal(await page.getByRole('heading',{name:'3. Reporte'}).isVisible(),true);
  assert.equal(await page.locator('#resultHeading').evaluate(el=>document.activeElement===el),true);
  await page.emulateMedia({media:'print'});
