@@ -3,7 +3,7 @@
 Prototipo público e independiente de pruebas. No es una aplicación oficial ni está autorizado para emitir determinaciones jurídicas.
 
 ## Alcance
-- Ingresos mensuales, factor máximo o real documentado, umbral y estimación del SBC.
+- Ingresos mensuales, factor máximo aplicado automáticamente según categoría de transporte y vigencia, umbral y estimación del SBC.
 - Parámetros normativos externos: `parametros.json` (vigencia, fuentes y revisión).
 - Estimación parcial de tres meses, con referencia provisional y advertencias por inactividad y falta de datos. La conversión del tiempo efectivamente laborado a años, el cálculo de los veinte días por año, salarios vencidos, intereses y PTU requieren validación jurídica y están pendientes.
 - Reporte imprimible de prueba, sin expedientes ni datos personales.
