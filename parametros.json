@@ -1,0 +1,59 @@
+{
+  "version": "2026-12-22.1",
+  "fechaRevision": "2026-12-22",
+  "alcance": "Ciudad de México; factores máximos vigentes según publicaciones localizadas. Verificar modificaciones posteriores.",
+  "salarios": [
+    {
+      "desde": "2025-07",
+      "hasta": "2025-12",
+      "diario": 278.8,
+      "fuente": "https://dof.gob.mx/nota_detalle_popup.php?codigo=5745678",
+      "nota": "Referencia de salario mínimo general 2025; régimen de plataformas desde junio 2025."
+    },
+    {
+      "desde": "2026-01",
+      "hasta": "2026-12",
+      "diario": 315.04,
+      "fuente": "https://www.dof.gob.mx/nota_detalle.php?codigo=5775534&fecha=09/12/2025"
+    },
+    {
+      "desde": "2027-01",
+      "hasta": "2027-12",
+      "diario": 348.12,
+      "fuente": "https://dof.gob.mx/nota_detalle_popup.php?codigo=5808309"
+    }
+  ],
+  "factores": [
+    {
+      "desde": "2025-07",
+      "hasta": "2025-09",
+      "maximos": {
+        "A": 60,
+        "B": 50,
+        "C": 15
+      },
+      "fuente": "https://dof.gob.mx/nota_detalle_popup.php?codigo=5761360"
+    },
+    {
+      "desde": "2025-10",
+      "hasta": "2025-12",
+      "maximos": {
+        "A": 55,
+        "B": 40,
+        "C": 12
+      },
+      "fuente": "https://sidof.segob.gob.mx/notas/docFuente/5768886"
+    },
+    {
+      "desde": "2026-01",
+      "hasta": null,
+      "maximos": {
+        "A": 48,
+        "B": 32,
+        "C": 3
+      },
+      "fuente": "https://dof.gob.mx/nota_detalle_popup.php?codigo=5777156",
+      "nota": "Vigencia desde 01/01/2026 sin fecha de finalización expresa; revisar modificaciones."
+    }
+  ]
+}
