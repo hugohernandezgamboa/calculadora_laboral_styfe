@@ -26,11 +26,9 @@ function resumenPeriodos(rows,c){
  const seen=new Set();
  const items=rows.map(r=>{
  const key=r.y*12+r.m;if(seen.has(key)||!Number.isFinite(r.g)||r.g<0||r.g>100000000)throw RangeError('Ingreso o periodo inválido');seen.add(key);
- const max=factorHistorico(r.y,r.m,c),threshold=umbralHistorico(r.y,r.m),g=cents(r.g)/100,real=r.real??null;
- if(real!==null&&(max===null||!Number.isFinite(real)||real<0||real>max||Math.abs(real*100-Math.round(real*100))>1e-8))throw RangeError('El factor real debe estar entre 0 y el máximo vigente');
- const factor=real??max;
+ const factor=factorHistorico(r.y,r.m,c),threshold=umbralHistorico(r.y,r.m),g=cents(r.g)/100;
  const v=factor!==null&&threshold!==null?calcular(g,0,factor,threshold,new Date(r.y,r.m,0).getDate()):null;
- return {...r,g,key,factor,max,real,net:v?.net??(factor===null?null:cents(g*(100-factor)/100)/100),threshold,eligible:v?.eligible??null,shortfall:v?.shortfall??null,target:v?.target??null,additional:v?.additional??null,sbc:v?.eligible?v.sbc:null}
+ return {...r,g,key,factor,net:v?.net??(factor===null?null:cents(g*(100-factor)/100)/100),threshold,eligible:v?.eligible??null,shortfall:v?.shortfall??null,target:v?.target??null,additional:v?.additional??null,sbc:v?.eligible?v.sbc:null}
  }).sort((a,b)=>a.key-b.key);
  const gross=items.reduce((s,r)=>s+cents(r.g),0)/100,known=items.filter(r=>r.net!==null),net=known.reduce((s,r)=>s+cents(r.net),0)/100;return {items,gross,net,known:known.length,monthly:gross/items.length,daily:gross/items.length/30,netDaily:known.length?net/known.length/30:null,netMonthly:known.length?net/known.length:null}
 }
