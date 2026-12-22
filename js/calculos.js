@@ -1,22 +1,37 @@
 'use strict';
+let parametros=typeof module!=='undefined' ? require('../parametros.json') : null;
+function configurarParametros(p){if(!p||!p.version||!Array.isArray(p.salarios)||!Array.isArray(p.factores))throw Error('Parámetros no disponibles');parametros=p}
+const cents=n=>Math.round(n*100);
 function calcular(gross,tips,factor,threshold,days=30){
- if(![gross,tips,threshold].every(Number.isFinite)||gross<0||tips<0||threshold<=0||![48,32,3].includes(factor)||![28,29,30,31].includes(days))throw new RangeError('Datos inválidos');
- const cents=n=>Math.round(n*100);
- const g=cents(gross), t=cents(threshold), net=Math.round(g*(100-factor)/100);
- const target=Math.ceil(t*100/(100-factor));
- return {net:net/100,excluded:(g-net)/100,tips:cents(tips)/100,factor,threshold:t/100,eligible:net>=t,shortfall:Math.max(0,t-net)/100,target:target/100,additional:Math.max(0,target-g)/100,sbc:net/(100*days)};
+ if(![gross,tips,factor,threshold].every(Number.isFinite)||gross<0||tips<0||threshold<=0||factor<0||factor>=100||Math.abs(factor*100-Math.round(factor*100))>1e-8||![28,29,30,31].includes(days))throw new RangeError('Datos inválidos');
+ const g=cents(gross),t=cents(threshold),rate=10000-Math.round(factor*100),raw=g*rate,net=Math.round(raw/10000),target=Math.ceil(t*10000/rate);
+ return {net:net/100,excluded:(g-net)/100,tips:cents(tips)/100,factor,threshold:t/100,eligible:raw>=t*10000,shortfall:Math.max(0,Math.ceil((t*10000-raw)/10000))/100,target:target/100,additional:Math.max(0,target-g)/100,sbc:net/(100*days)};
 }
-if(typeof module!=='undefined')module.exports={calcular};
 function indemnizacion(meses,anios){
- if(!Array.isArray(meses)||meses.length!==6||!meses.every(n=>Number.isFinite(n)&&n>=0)||!Number.isFinite(anios)||anios<0)throw new RangeError('Datos inválidos');
+ if(!Array.isArray(meses)||meses.length!==6||!meses.every(n=>Number.isFinite(n)&&n>=0)||(anios!==null&&(!Number.isFinite(anios)||anios<0)))throw new RangeError('Datos inválidos');
  const promedio=meses.reduce((s,n)=>s+Math.round(n*100),0)/600;
  const diario=promedio/30;
  const red=n=>Math.round(n*100)/100;
- const tres=red(promedio*3), veinte=red(diario*20*anios);
- return {promedio,diario,tres,veinte,subtotal:red(tres+veinte)};
+ const tres=red(promedio*3), veinte=anios===null?null:red(diario*20*anios);
+ return {promedio,diario,tres,veinte,subtotal:veinte===null?null:red(tres+veinte)};
 }
-if(typeof module!=='undefined')module.exports.indemnizacion=indemnizacion;
 
-function factorHistorico(y,m,c){if(!['A','B','C'].includes(c)||!Number.isInteger(y)||!Number.isInteger(m)||m<1||m>12)throw RangeError('Periodo inválido');if(y===2025&&m>=7)return (m<10?{A:60,B:50,C:15}:{A:55,B:40,C:12})[c];if(y===2026)return {A:48,B:32,C:3}[c];return null}
-function resumenPeriodos(rows,c){if(!Array.isArray(rows)||rows.length<1||rows.length>12)throw RangeError('Número de meses inválido');const seen=new Set();const items=rows.map(r=>{const key=r.y*12+r.m;if(seen.has(key)||!Number.isFinite(r.g)||r.g<0)throw RangeError('Ingreso o periodo inválido');seen.add(key);const factor=factorHistorico(r.y,r.m,c),gross=Math.round(r.g*100),net=factor===null?null:Math.round(gross*(100-factor)/100),threshold=r.y===2026?9582.47:r.y===2025&&r.m>=7?Math.round(278.80*365/12*100)/100:null;return {...r,g:gross/100,key,factor,net:net===null?null:net/100,threshold,eligible:net===null||threshold===null?null:net>=Math.round(threshold*100),sbc:net!==null&&threshold!==null&&net>=Math.round(threshold*100)?net/100/new Date(r.y,r.m,0).getDate():null}}).sort((a,b)=>a.key-b.key);const gross=items.reduce((s,r)=>s+Math.round(r.g*100),0)/100,known=items.filter(r=>r.net!==null),net=known.reduce((s,r)=>s+Math.round(r.net*100),0)/100;return {items,gross,net,known:known.length,monthly:gross/items.length,daily:gross/items.length/30,netDaily:known.length?net/known.length/30:null,netMonthly:known.length?net/known.length:null}}
-if(typeof module!=='undefined')Object.assign(module.exports,{factorHistorico,resumenPeriodos});
+
+
+function buscarVigencia(lista,y,m){const k=y+'-'+String(m).padStart(2,'0');return lista.find(r=>k>=r.desde&&(!r.hasta||k<=r.hasta))||null}
+function factorHistorico(y,m,c){if(!['A','B','C'].includes(c)||!Number.isInteger(y)||!Number.isInteger(m)||m<1||m>12)throw RangeError('Periodo inválido');if(!parametros)throw Error('Parámetros no disponibles');return buscarVigencia(parametros.factores,y,m)?.maximos[c]??null}
+function umbralHistorico(y,m){if(!parametros)throw Error('Parámetros no disponibles');const dato=buscarVigencia(parametros.salarios,y,m);return dato?cents(dato.diario*365/12)/100:null}
+function resumenPeriodos(rows,c){
+ if(!Array.isArray(rows)||rows.length<1||rows.length>12)throw RangeError('Número de meses inválido');
+ const seen=new Set();
+ const items=rows.map(r=>{
+ const key=r.y*12+r.m;if(seen.has(key)||!Number.isFinite(r.g)||r.g<0||r.g>100000000)throw RangeError('Ingreso o periodo inválido');seen.add(key);
+ const max=factorHistorico(r.y,r.m,c),threshold=umbralHistorico(r.y,r.m),g=cents(r.g)/100,real=r.real??null;
+ if(real!==null&&(max===null||!Number.isFinite(real)||real<0||real>max||Math.abs(real*100-Math.round(real*100))>1e-8))throw RangeError('El factor real debe estar entre 0 y el máximo vigente');
+ const factor=real??max;
+ const v=factor!==null&&threshold!==null?calcular(g,0,factor,threshold,new Date(r.y,r.m,0).getDate()):null;
+ return {...r,g,key,factor,max,real,net:v?.net??(factor===null?null:cents(g*(100-factor)/100)/100),threshold,eligible:v?.eligible??null,shortfall:v?.shortfall??null,target:v?.target??null,additional:v?.additional??null,sbc:v?.eligible?v.sbc:null}
+ }).sort((a,b)=>a.key-b.key);
+ const gross=items.reduce((s,r)=>s+cents(r.g),0)/100,known=items.filter(r=>r.net!==null),net=known.reduce((s,r)=>s+cents(r.net),0)/100;return {items,gross,net,known:known.length,monthly:gross/items.length,daily:gross/items.length/30,netDaily:known.length?net/known.length/30:null,netMonthly:known.length?net/known.length:null}
+}
+if(typeof module!=='undefined')module.exports={calcular,indemnizacion,factorHistorico,umbralHistorico,resumenPeriodos,configurarParametros};
