@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {calcular,indemnizacion,factorHistorico,umbralHistorico,resumenPeriodos}=require('../js/calculos.js');
+const {calcular,indemnizacion,estimacionTresMeses,factorHistorico,umbralHistorico,resumenPeriodos}=require('../js/calculos.js');
 for(const [gross,tips,factor,days,expected,eligible] of [[20000,1500,48,31,10400,true],[10000,0,32,30,6800,false],[9000,0,3,28,8730,false],[0,100,3,31,0,false]]){
  const r=calcular(gross,tips,factor,9582.47,days);
  assert.equal(r.net,expected);assert.equal(r.eligible,eligible);assert.ok(Math.abs(r.sbc-expected/days)<1e-8);
@@ -43,4 +43,12 @@ assert.equal(indemnizacion(Array(6).fill(20000),null).veinte,null);
 assert.equal(indemnizacion(Array(6).fill(20000),null).subtotal,null);
 assert.equal(indemnizacion(Array(6).fill(20000),null).tres,60000);
 assert.throws(()=>resumenPeriodos([{y:2026,m:12,g:15000}],''));
+const rows=resumenPeriodos([{y:2026,m:5,g:99999},...Array.from({length:6},(_,i)=>({y:2026,m:i+6,g:15000})),{y:2026,m:12,g:99999}], 'B').items;
+const ref=estimacionTresMeses(rows,2026*12+12);
+assert.equal(ref.estado,'ok');
+assert.equal(ref.diario,500);
+assert.equal(ref.tres,45000);
+assert.equal(estimacionTresMeses(rows.filter(r=>r.m!==8),2026*12+12).estado,'faltan');
+assert.equal(estimacionTresMeses(rows.filter(r=>r.m===12),2026*12+12).estado,'faltan');
+assert.equal(estimacionTresMeses(rows.map(r=>r.m===6?{...r,factor:null}:r),2026*12+12).estado,'validar');
 console.log('Pruebas matemáticas completadas.');
