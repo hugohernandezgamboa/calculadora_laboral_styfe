@@ -43,6 +43,6 @@ function estimacionTresMeses(items,currentKey){
  if(missing.length)return {estado:'faltan',from,end,missing};
  if(six.some(r=>r.factor===null))return {estado:'validar',from,end};
  const r=indemnizacion(six.map(x=>x.g),null);
- return {estado:'ok',from,end,diario:r.diario,tres:r.tres};
+ return {estado:'ok',from,end,bruto:six.reduce((sum,row)=>sum+cents(row.g),0)/100,diario:r.diario,tres:r.tres};
 }
 if(typeof module!=='undefined')module.exports={calcular,indemnizacion,estimacionTresMeses,factorHistorico,umbralHistorico,resumenPeriodos,configurarParametros};
