@@ -46,6 +46,10 @@ const {chromium}=require('playwright');
  assert.match(await page.locator('#indmetrics').innerText(),/60,000.00/);
  assert.match(await page.locator('#mainResult').innerText(),/Subtotal parcial/);
  assert.equal(await page.locator('#resultHeading').evaluate(el=>document.activeElement===el),true);
+ await page.emulateMedia({media:'print'});
+ assert.equal(await page.locator('#incomeForm').isVisible(),false);
+ assert.equal(await page.locator('#resultHeading').isVisible(),true);
+ assert.equal(await page.locator('#indmetrics').isVisible(),true);
  assert.deepEqual(errors,[]);
  console.log('Pruebas de interfaz completadas.');
  }finally{await browser.close()}
