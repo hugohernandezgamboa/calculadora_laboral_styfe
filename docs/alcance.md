@@ -5,7 +5,7 @@ Prototipo público e independiente de pruebas. No es una aplicación oficial ni 
 ## Alcance
 - Ingresos mensuales, factor máximo aplicado automáticamente según categoría de transporte y vigencia, umbral y estimación del SBC.
 - Parámetros normativos externos: `parametros.json` (vigencia, fuentes y revisión).
-- El cálculo de indemnización y PTU no forma parte del alcance actual.
+- Estimación parcial de 90 días integrada al resumen: salario diario bruto de seis meses completos consecutivos, sin otros conceptos ni determinación de procedencia. PTU e indemnización integral quedan fuera del alcance.
 - Reporte imprimible de prueba, sin expedientes ni datos personales.
 
 ## Arquitectura
