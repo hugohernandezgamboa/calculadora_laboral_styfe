@@ -55,6 +55,7 @@ const {chromium}=require('playwright');
  assert.equal(await page.locator('#rows tr').count(),6);
  assert.match(await page.locator('#metrics').innerText(),/120,000.00/);
  assert.equal(await page.locator('#estimateValue').innerText(),'$60,000.00');
+ assert.match(await page.locator('#estimateOperation').innerText(),/120,000.00.*90 días.*60,000.00/);
  assert.equal(await page.locator('.estimate-card').evaluate(el=>el.parentElement.nextElementSibling.id),'reportSection');
  assert.match(await page.locator('#estimateNote').innerText(),/Julio 2026 a Diciembre 2026/);
  assert.equal(await page.getByRole('heading',{name:'3. Reporte'}).isVisible(),true);
