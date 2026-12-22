@@ -46,6 +46,7 @@ assert.throws(()=>resumenPeriodos([{y:2026,m:12,g:15000}],''));
 const rows=resumenPeriodos([{y:2026,m:5,g:99999},...Array.from({length:6},(_,i)=>({y:2026,m:i+6,g:15000})),{y:2026,m:12,g:99999}], 'B').items;
 const ref=estimacionTresMeses(rows,2026*12+12);
 assert.equal(ref.estado,'ok');
+assert.equal(ref.bruto,90000);
 assert.equal(ref.diario,500);
 assert.equal(ref.tres,45000);
 assert.equal(estimacionTresMeses(rows.filter(r=>r.m!==8),2026*12+12).estado,'faltan');
