@@ -12,7 +12,7 @@ function indemnizacion(meses,anios){
  const promedio=meses.reduce((s,n)=>s+Math.round(n*100),0)/600;
  const diario=promedio/30;
  const red=n=>Math.round(n*100)/100;
- const tres=red(promedio*3), veinte=anios===null?null:red(diario*20*anios);
+ const tres=red(diario*90), veinte=anios===null?null:red(diario*20*anios);
  return {promedio,diario,tres,veinte,subtotal:veinte===null?null:red(tres+veinte)};
 }
 
@@ -32,4 +32,17 @@ function resumenPeriodos(rows,c){
  }).sort((a,b)=>a.key-b.key);
  const gross=items.reduce((s,r)=>s+cents(r.g),0)/100,known=items.filter(r=>r.net!==null),net=known.reduce((s,r)=>s+cents(r.net),0)/100;return {items,gross,net,known:known.length,monthly:gross/items.length,daily:gross/items.length/30,netDaily:known.length?net/known.length/30:null,netMonthly:known.length?net/known.length:null}
 }
-if(typeof module!=='undefined')module.exports={calcular,indemnizacion,factorHistorico,umbralHistorico,resumenPeriodos,configurarParametros};
+
+// Estimación parcial: toma únicamente los seis meses completos y consecutivos
+// hasta el último periodo cerrado capturado. No usa meses futuros o en curso.
+function estimacionTresMeses(items,currentKey){
+ const closed=items.filter(r=>r.key<currentKey).sort((a,b)=>a.key-b.key);
+ if(!closed.length)return {estado:'faltan'};
+ const end=closed.at(-1).key,from=end-5,keys=Array.from({length:6},(_,i)=>from+i),six=keys.map(k=>closed.find(r=>r.key===k));
+ const missing=keys.filter((k,i)=>!six[i]);
+ if(missing.length)return {estado:'faltan',from,end,missing};
+ if(six.some(r=>r.factor===null))return {estado:'validar',from,end};
+ const r=indemnizacion(six.map(x=>x.g),null);
+ return {estado:'ok',from,end,diario:r.diario,tres:r.tres};
+}
+if(typeof module!=='undefined')module.exports={calcular,indemnizacion,estimacionTresMeses,factorHistorico,umbralHistorico,resumenPeriodos,configurarParametros};
